@@ -2,6 +2,8 @@ import type { Client, Pool, PoolClient, QueryConfig, QueryResult } from 'pg'
 
 export interface Config {
   connectionString?: string
+  /** A pg Pool the caller owns; when given, connectionString is ignored and close() leaves it open. */
+  pool?: Pool
 }
 
 // Core-aligned types

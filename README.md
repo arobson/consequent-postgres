@@ -128,6 +128,21 @@ Creates a new PostgreSQL adapter instance.
 **Parameters:**
 - `config.connectionString` (string, optional): PostgreSQL connection string
   - Default: `'postgresql://consequent:pgadmin@localhost:5432'`
+- `config.pool` (`pg.Pool`, optional): a pool you own. When given, `connectionString` is ignored, the adapter runs every operation on your pool, and `adapter.close()` leaves it open for you to end. Its `'error'` listener, timeouts, and keep-alive are yours to set.
+
+Without `config.pool`, the adapter builds its own pool and gives it an `'error'` listener that logs a warning, so an idle connection the server drops does not end the process with `Unhandled 'error' event`.
+
+```typescript
+import pg from 'pg'
+
+const pool = new pg.Pool({ connectionString, keepAlive: true, connectionTimeoutMillis: 2000 })
+pool.on('error', err => console.warn('postgres connection lost', err.message))
+
+const adapter = initialize({ pool })
+// ... later
+await adapter.close() // does not end the pool
+await pool.end()
+```
 
 **Returns:** `ConsequentPostgres`
 
