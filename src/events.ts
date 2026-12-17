@@ -153,7 +153,7 @@ async function getEventStreamFor(
       }
     } catch (err) {
       cursor.close(() => {
-        pg.release()
+        pg.release(err as Error)
       })
       const msg = `Streaming events '${type}' failed with ${(err as Error).stack}`
       log.error(msg)

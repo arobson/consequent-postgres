@@ -22,6 +22,8 @@ export function initialize(config: Config): ConsequentPostgres {
   const owned = !config.pool
   const pool = config.pool ?? ownPool(config.connectionString || 'postgresql://consequent:pgadmin@localhost:5432')
 
+  // A client whose operation failed goes back with its error, so pg-pool
+  // destroys it rather than pooling a connection Postgres may have dropped.
   const onClient: OnClient = async function onClient(op) {
     const client = await pool.connect()
     return op(client)
@@ -33,7 +35,7 @@ export function initialize(config: Config): ConsequentPostgres {
       )
       .catch(
         err => {
-          client.release()
+          client.release(err instanceof Error ? err : new Error(String(err)))
           throw err
         }
       )
