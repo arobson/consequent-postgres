@@ -27,6 +27,29 @@ describe('initialize: the pool', () => {
     expect(client.release).toHaveBeenCalledOnce()
   })
 
+  it('releases a client with no error when its operation succeeds', async () => {
+    const client = { release: vi.fn() }
+    const pool = Object.assign(new EventEmitter(), { connect: vi.fn(async () => client) }) as unknown as pg.Pool
+    const adapter = initialize({ pool })
+
+    await adapter.client(async () => 'ok')
+
+    expect(client.release).toHaveBeenCalledOnce()
+    expect(client.release).toHaveBeenCalledWith()
+  })
+
+  it('releases a client with its error when its operation fails, so the pool destroys it', async () => {
+    const client = { release: vi.fn() }
+    const pool = Object.assign(new EventEmitter(), { connect: vi.fn(async () => client) }) as unknown as pg.Pool
+    const adapter = initialize({ pool })
+    const failure = new Error('terminating connection due to administrator command')
+
+    await expect(adapter.client(async () => { throw failure })).rejects.toBe(failure)
+
+    expect(client.release).toHaveBeenCalledOnce()
+    expect(client.release).toHaveBeenCalledWith(failure)
+  })
+
   it('gives the pool it builds an error listener, so a dropped connection does not exit', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const created: pg.Pool[] = []
