@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.1.1](https://github.com/arobson/consequent-postgres/compare/v2.1.0...v2.1.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* release a failed client to the pool with its error ([#28](https://github.com/arobson/consequent-postgres/issues/28)) ([12a48b8](https://github.com/arobson/consequent-postgres/commit/12a48b8448812005c41f9a534de05db51587024b))
+
 ## [2.1.0](https://github.com/arobson/consequent-postgres/compare/v2.0.7...v2.1.0) (2026-12-02)
 
 
